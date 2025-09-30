@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>প্রোডাক্ট লিস্টিং ও অর্ডারিং পেজ</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Noto Sans Bengali', 'Inter', sans-serif;
+            background-color: #f7f7f7;
+        }
+        /* Custom styles to match the CityBuyBD look */
+        .product-card {
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .order-btn {
+            background-color: #ef4444; /* Red color matching the image */
+            transition: background-color 0.2s;
+        }
+        .order-btn:hover {
+            background-color: #dc2626;
+        }
+        .discount-badge {
+            position: absolute;
+            top: 0;
+            left: 0;
+            background-color: #f97316; /* Orange */
+            color: white;
+            padding: 4px 8px;
+            font-weight: bold;
+            font-size: 14px;
+            border-radius: 0 0 8px 0;
+            z-index: 10;
+        }
+        .taka-sign {
+            font-family: Arial, sans-serif; /* Taka sign font compatibility */
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loadingOverlay" class="fixed inset-0 bg-white bg-opacity-95 flex items-center justify-center z-50 transition-opacity duration-300">
+        <div class="flex flex-col items-center">
+            <div class="animate-spin rounded-full h-12 w-12 border-t-4 border-b-4 border-red-500"></div>
+            <p class="mt-4 text-red-700 font-semibold">ডাটাবেসের জন্য প্রস্তুত হচ্ছে...</p>
+        </div>
+    </div>
+
+    <!-- Header (Simple) -->
+    <header class="bg-white shadow-md sticky top-0 z-30 p-4 flex justify-between items-center">
+        <h1 class="text-2xl font-bold text-gray-800">CityBuyBD <span class="text-red-500">Demo</span></h1>
+        <div class="flex items-center space-x-4">
+            <button id="toggleAdminView" class="bg-indigo-600 text-white font-semibold py-1 px-3 rounded-lg text-xs hover:bg-indigo-700 transition">
+                অ্যাডমিন ভিউ
+            </button>
+            <button id="headerCartBtn" class="relative text-gray-600 hover:text-red-500 transition lg:hidden">
+                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6">
+                    <path fill-rule="evenodd" d="M7.5 6v.75H5.508c-.46 0-.91.246-1.18.643l-2.074 3.245A3.375 3.375 0 0 0 3.879 15.75l6.982 4.357-1.332 2.764a.75.75 0 0 0 1.342.644l.476-.989 4.148 2.587a.75.75 0 0 0 1.096-.462l.272-.98 4.148 2.587a.75.75 0 0 0 1.096-.462l.272-.98.476-.989a.75.75 0 0 0 1.342-.644l-1.332-2.764 6.982-4.357a3.375 3.375 0 0 0 .85-3.032l-2.073-3.245a1.875 1.875 0 0 0-1.18-.643H16.5V6a4.5 4.5 0 1 0-9 0Zm11.375 9.157a2.25 2.25 0 0 1-2.632 2.433l-4.148-2.587a.75.75 0 0 0-.693 0l-4.148 2.587a2.25 2.25 0 0 1-2.632-2.433l2.074-3.245a.375.375 0 0 0-.236-.594H7.5V6a3 3 0 0 1 6 0v.75a.75.75 0 0 0 1.5 0V6a4.5 4.5 0 0 0-9 0v.75h1.992a.375.375 0 0 0 .236-.594l2.073-3.245Z" clip-rule="evenodd" />
+                </svg>
+                <span id="cartItemCount" class="absolute -top-1 -right-1 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-white bg-red-600 rounded-full">0</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <div class="min-h-screen flex flex-col lg:flex-row">
+
+        <!-- Product Listing Area / Admin Panel -->
+        <main class="flex-grow p-4 md:p-6 lg:p-8 lg:w-3/4">
+
+            <!-- Customer View -->
+            <div id="customerView">
+                <!-- Section 1: HOT DEAL! -->
+                <section class="mb-8">
+                    <h2 class="text-2xl font-bold text-red-600 mb-4 flex justify-between items-center">
+                        HOT DEAL!
+                        <span class="text-sm text-gray-500 font-normal hover:text-red-500 cursor-pointer">View more</span>
+                    </h2>
+                    <div id="hotDealList" class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                        <!-- Hot deal products will be injected here by JS -->
+                    </div>
+                </section>
+
+                <!-- Section 2: Home & Gadgets -->
+                <section class="mb-8">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4 flex justify-between items-center">
+                        Home & Gadgets
+                        <span class="text-sm text-gray-500 font-normal hover:text-red-500 cursor-pointer">View more</span>
+                    </h2>
+                    <div id="gadgetList" class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                        <!-- Gadget products will be injected here by JS -->
+                    </div>
+                </section>
+            </div>
+
+            <!-- Admin View (Order List) -->
+            <div id="adminView" class="hidden min-h-[80vh]">
+                <h2 class="text-3xl font-bold text-indigo-800 mb-6 border-b pb-2">সকল অর্ডার (অ্যাডমিন প্যানেল)</h2>
+                <div id="orderListContainer" class="space-y-4">
+                    <p class="text-gray-500 italic">অর্ডার লোড হচ্ছে...</p>
+                    <p class="text-sm text-red-500">আপনার ব্যক্তিগত ইউজার আইডি: <span id="currentUserId" class="font-mono text-xs font-semibold text-green-700">Loading...</span></p>
+                </div>
+            </div>
+        </main>
+
+        <!-- Shopping Cart Sidebar (Cart is always visible on desktop, modal/sidebar on mobile) -->
+        <aside id="cartSidebar" class="lg:w-1/4 bg-white border-t lg:border-t-0 lg:border-l border-gray-200 fixed lg:static bottom-0 left-0 w-full h-auto lg:h-auto shadow-2xl lg:shadow-none p-4 md:p-6 z-40 transition-transform transform translate-y-full lg:translate-y-0">
+
+            <h2 class="text-xl font-bold text-gray-800 mb-4 flex justify-between items-center border-b pb-2">
+                আপনার কার্ট
+                <span id="closeCartBtn" class="lg:hidden text-gray-500 hover:text-gray-900 cursor-pointer text-xl">&times;</span>
+            </h2>
+
+            <div id="cartItemsContainer" class="overflow-y-scroll max-h-52 lg:max-h-96 pr-2 mb-4">
+                <p id="emptyCartMessage" class="text-gray-500 italic text-center py-4">কার্ট খালি।</p>
+                <!-- Cart items will be injected here -->
+            </div>
+
+            <hr class="my-4">
+
+            <!-- Cart Summary & Action -->
+            <div class="flex justify-between items-center text-lg font-semibold text-gray-900 mb-4">
+                <span>মোট মূল্য:</span>
+                <span id="cartTotal" class="text-red-600">৳০</span>
+            </div>
+
+            <button id="checkoutButton"
+                class="order-btn w-full text-white font-bold py-3 px-4 rounded-lg shadow-lg hover:shadow-xl transition duration-300 disabled:opacity-50"
+                disabled>
+                অর্ডার করুন (Checkout)
+            </button>
+        </aside>
+
+        <!-- Floating Action Buttons (Like the ones in the image) -->
+        <div class="fixed bottom-16 right-4 lg:hidden flex flex-col space-y-3 z-50">
+            <!-- Call Button -->
+            <a href="tel:01XXXXXXXXX" class="bg-blue-500 p-3 rounded-full shadow-lg text-white hover:bg-blue-600 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6">
+                    <path fill-rule="evenodd" d="M1.5 4.5a3 3 0 0 1 3-3h1.372c.86 0 1.61.574 1.84 1.35l.774 2.87a1.875 1.875 0 0 1-.555 1.685L8.913 13.9a4.875 4.875 0 0 0 6.182 6.182l3.879-2.505a1.875 1.875 0 0 1 1.685-.555l2.87.774c.775.23 1.35.98 1.35 1.84V19.5a3 3 0 0 1-3 3h-2.25C8.552 22.5 1.5 15.448 1.5 6.75V4.5Z" clip-rule="evenodd" />
+                </svg>
+            </a>
+            <!-- WhatsApp Button -->
+            <a href="https://wa.me/8801XXXXXXXXX" target="_blank" class="bg-green-500 p-3 rounded-full shadow-lg text-white hover:bg-green-600 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" fill="currentColor" class="w-6 h-6">
+                    <path d="M380.9 97.1C339.5 55.7 283.4 32 224 32c-124 0-224 100-224 224 0 40 10.7 78.1 30.2 112.5L25.8 458.7c-5.1 14.8 9.5 29.2 24.5 24.3l108.5-35.1c32 17.5 68 26.6 107.2 26.6 124 0 224-100 224-224 0-59.4-23.7-115.5-65.1-156.9zM224 448c-34 0-68-9.4-97.1-27.4l-7.7-4.6-84.3 27.3 27.3-84.3-4.6-7.7c-18.1-29.1-27.4-63.1-27.4-97.1 0-101.4 82.6-184 184-184 50 0 97.7 19.5 133.5 55.4s55.4 83.5 55.4 133.5c0 101.4-82.6 184-184 184zM343.8 285.8l-1.8 1.1c-1.3.8-3 .9-4.3.4-3.5-1.5-6.6-4.3-10.4-8.8-3.7-4.5-8.5-10.1-14.4-17.6s-12.7-16.8-19.4-25.9c-6.7-9.2-13.8-19.4-21.4-31s-15.6-24.8-24.5-40.4c-8.9-15.5-17.5-32.4-26-50.6-8.5-18.2-16.7-38-24.6-59.5-7.9-21.6-15.5-45.1-22.7-70.5-7.2-25.4-14-53-20.2-83.3-6.2-30.3-12-63.4-17.1-99.3-5.1-35.9-9-75.1-11.7-118.2-2.7-43.1-2.2-89.8 1.6-140s8.5-104.2 20.3-158.4c11.8-54.2 28.1-107.1 50-160.8l.2-.5.1-.3c2.4-5.3 5.4-10.3 9-15s7.9-9 12.8-12.5c4.9-3.5 10.3-6.4 16.1-8.5s12.2-3.4 18.5-3.4c6.3 0 12.8.9 19.5 2.7s13.4 4.3 19.8 8.4c6.4 4.1 12.8 9.2 19.2 15.3s12.7 12.7 18.8 21c6.1 8.3 11.9 17.6 17.6 28.1s11.3 22.3 16.6 35.8c5.4 13.5 9.9 28.7 13.8 45.4s6.9 34.6 8.5 52.6c1.6 18 .8 36.7-2.3 56.1-3.1 19.4-8.6 39.5-16.5 60.5-7.9 21-18.1 43.1-30.7 66.4z"/>
+                </svg>
+            </a>
+            <!-- Messenger Button -->
+            <a href="https://m.me/yourpage" target="_blank" class="bg-blue-600 p-3 rounded-full shadow-lg text-white hover:bg-blue-700 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="currentColor" class="w-6 h-6">
+                    <path d="M0 256c0 141.4 114.6 256 256 256s256-114.6 256-256S397.4 0 256 0 0 114.6 0 256zM151.7 325.5l56-85.3 64.6 82.2c8.8 11.2 20.7 15.3 33.6 12.2 12.9-3.1 23-11.5 28.2-23.7l56.5-131.6c5.2-12.2 3.1-25.2-5.7-36.4-8.8-11.2-20.7-15.3-33.6-12.2-12.9 3.1-23 11.5-28.2 23.7l-56.5 131.6-64.6-82.2c-8.8-11.2-20.7-15.3-33.6-12.2-12.9 3.1-23 11.5-28.2 23.7L95.2 299c-5.2 12.2-3.1 25.2 5.7 36.4 8.8 11.2 20.7 15.3 33.6 12.2 12.9-3.1 23-11.5 28.2-23.7z"/>
+                </svg>
+            </a>
+        </div>
+
+
+    <!-- 1. CUSTOMER INFO MODAL -->
+    <div id="customerInfoModal" class="hidden fixed inset-0 bg-gray-900 bg-opacity-75 z-[60] flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl p-6 w-full max-w-md transform transition-all duration-300 scale-100">
+            <h3 class="text-xl font-bold mb-4 text-gray-800">গ্রাহকের তথ্য দিন</h3>
+            <form id="customerInfoForm" class="space-y-4">
+                <div>
+                    <label for="customerName" class="block text-sm font-medium text-gray-700">পুরো নাম <span class="text-red-500">*</span></label>
+                    <input type="text" id="customerName" required placeholder="আপনার নাম"
+                        class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500 sm:text-sm">
+                </div>
+                <div>
+                    <label for="customerPhone" class="block text-sm font-medium text-gray-700">ফোন নম্বর (যোগাযোগের জন্য) <span class="text-red-500">*</span></label>
+                    <input type="tel" id="customerPhone" required pattern="[0-9]{11,15}" placeholder="01XXXXXXXXX"
+                        class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500 sm:text-sm">
+                </div>
+                <div>
+                    <label for="customerAddress" class="block text-sm font-medium text-gray-700">ডেলিভারি ঠিকানা <span class="text-red-500">*</span></label>
+                    <textarea id="customerAddress" rows="3" required placeholder="বাড়ি/ফ্ল্যাট নম্বর, রাস্তা, এলাকা, শহর"
+                        class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-red-500 focus:border-red-500 sm:text-sm"></textarea>
+                </div>
+                <div class="flex justify-end space-x-3 pt-2">
+                    <button type="button" id="cancelOrderBtn" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-200 rounded-lg hover:bg-gray-300 transition">বাতিল করুন</button>
+                    <button type="submit" class="bg-red-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-red-700 transition">অর্ডার নিশ্চিত করুন</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- 2. Custom Modal for Alerts/Confirmation -->
+    <div id="customModal" class="hidden fixed inset-0 bg-gray-900 bg-opacity-75 z-[60] flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl p-6 w-full max-w-md transform transition-all duration-300 scale-100">
+            <h3 id="modalTitle" class="text-xl font-bold mb-3 text-gray-800"></h3>
+            <p id="modalMessage" class="text-gray-600 mb-6"></p>
+            <div class="flex justify-end">
+                <button id="modalCloseBtn" class="bg-red-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-red-700 transition">বন্ধ করুন</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Firebase SDKs -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, getDocs, setLogLevel, Timestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // --- GLOBAL SETUP ---
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        let db, auth, userId = null;
+        let isAuthReady = false;
+        setLogLevel('Debug');
+
+        // --- UI ELEMENTS ---
+        const cartItemsContainer = document.getElementById('cartItemsContainer');
+        const cartTotalDisplay = document.getElementById('cartTotal');
+        const checkoutButton = document.getElementById('checkoutButton');
+        const emptyCartMessage = document.getElementById('emptyCartMessage');
+        const currentUserIdDisplay = document.getElementById('currentUserId');
+        const loadingOverlay = document.getElementById('loadingOverlay');
+        const cartItemCount = document.getElementById('cartItemCount');
+        const customerInfoModal = document.getElementById('customerInfoModal');
+        const customerInfoForm = document.getElementById('customerInfoForm');
+        const cancelOrderBtn = document.getElementById('cancelOrderBtn');
+        const hotDealList = document.getElementById('hotDealList');
+        const gadgetList = document.getElementById('gadgetList');
+        const toggleAdminViewBtn = document.getElementById('toggleAdminView');
+        const customerView = document.getElementById('customerView');
+        const adminView = document.getElementById('adminView');
+        const orderListContainer = document.getElementById('orderListContainer');
+        const cartSidebar = document.getElementById('cartSidebar');
+        const headerCartBtn = document.getElementById('headerCartBtn');
+        const closeCartBtn = document.getElementById('closeCartBtn');
+
+        // Cart State & View State
+        let cart = [];
+        let isAdminView = false;
+        const TAKA_SIGN = '৳';
+
+        // Product Data (Mock Data matching the visual style)
+        const products = [
+            { id: 101, name: 'Weight Loss Capsule', description: 'কার্যকরী ওজন কমানোর সমাধান।', price: 690, originalPrice: 1200, discount: 43, image: 'https://placehold.co/400x300/fecaca/ffffff?text=Product+1' , category: 'hot'},
+            { id: 102, name: 'Slimming Belt', description: 'পেটের মেদ কমাতে সহায়ক বেল্ট।', price: 790, originalPrice: 990, discount: 20, image: 'https://placehold.co/400x300/fca5a5/ffffff?text=Product+2', category: 'hot'},
+            { id: 103, name: 'Health Booster Set', description: 'সম্পূর্ণ স্বাস্থ্য সুরক্ষার প্যাক।', price: 499, originalPrice: 699, discount: 29, image: 'https://placehold.co/400x300/f87171/ffffff?text=Product+3', category: 'hot'},
+            { id: 201, name: 'Milk 99% White Soothing Gel', description: 'ত্বকের উজ্জ্বলতা বাড়াতে দুধের জেল।', price: 590, originalPrice: 690, discount: 14, image: 'https://placehold.co/400x300/22c55e/ffffff?text=Milk+Gel', category: 'gadget'},
+            { id: 202, name: 'Gold Plated Love Locket', description: 'হীরার মতো দেখতে হার্ট লকেট।', price: 590, originalPrice: 690, discount: 17, image: 'https://placehold.co/400x300/0ea5e9/ffffff?text=Locket', category: 'gadget'},
+            { id: 203, name: 'Car Phone Holder', description: 'গাড়ির জন্য শক্তিশালী ফোন হোল্ডার।', price: 450, originalPrice: 550, discount: 18, image: 'https://placehold.co/400x300/facc15/ffffff?text=Holder', category: 'gadget'},
+        ];
+
+        // --- MODAL UTILITIES ---
+        function showModal(title, message) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalMessage').innerHTML = message;
+            document.getElementById('customModal').classList.remove('hidden');
+        }
+
+        document.getElementById('modalCloseBtn').addEventListener('click', () => {
+            document.getElementById('customModal').classList.add('hidden');
+        });
+
+        // --- FIREBASE INITIALIZATION & AUTHENTICATION ---
+        async function initializeFirebase() {
+            if (!firebaseConfig) {
+                console.error("Firebase config is missing.");
+                showModal("ত্রুটি", "Firebase কনফিগারেশন পাওয়া যায়নি।");
+                loadingOverlay.classList.add('opacity-0', 'pointer-events-none');
+                return;
+    
+
+            try {
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                if (initialAuthToken) {
+                    await signInWithCustomToken(auth, initialAuthToken);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        userId = user.uid;
+                        currentUserIdDisplay.textContent = userId;
+                        isAuthReady = true;
+                    } else {
+                        userId = null;
+                        currentUserIdDisplay.textContent = 'Anon';
+                        isAuthReady = true;
+                    }
+                    loadingOverlay.classList.add('opacity-0', 'pointer-events-none');
+                });
+            }
+            }
+        }
+
+        // --- CART MANAGEMENT ---
+        function formatPrice(price) {
+            return `${TAKA_SIGN}${price.toLocaleString('bn-BD')}`;
+        }
+
+        function updateCart() {
+            cartItemsContainer.innerHTML = '';
+            let total = 0;
+
+            if (cart.length === 0) {
+                emptyCartMessage.classList.remove('hid
